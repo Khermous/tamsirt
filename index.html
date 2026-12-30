@@ -24,6 +24,13 @@ button{font:inherit}.pill{display:inline-block;background:#e5f8f3;color:#087d68;
 .lesson{border:1px solid var(--line);border-radius:12px;padding:13px;margin-top:10px}.lesson b{display:block}.lesson span{font-size:12px;color:var(--muted)}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 @media(min-width:700px){.selector{display:grid;grid-template-columns:1fr 2fr;gap:18px;align-items:center}}
+.arabic-wrap{display:none}.arabic-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.lesson-nav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.lesson-nav button,.action{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 12px;cursor:pointer;color:var(--ink)}
+.lesson-nav button.active,.action.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.arabic-card{background:#f8fbfd;border:1px solid var(--line);border-radius:14px;padding:15px;margin:12px 0}
+.arabic-large{font-size:clamp(28px,6vw,42px);font-weight:800;line-height:1.8;text-align:center;direction:rtl}
+.arabic-question{border-top:1px solid var(--line);padding:13px 0}.arabic-question label{display:inline-flex;align-items:center;gap:5px;margin:7px 12px 4px 0}
+.arabic-feedback{font-weight:700;margin-top:8px}.progress-track{height:8px;background:#e8eef3;border-radius:20px;overflow:hidden}.progress-track span{display:block;height:100%;background:var(--teal);width:0}
 </style>
 </head>
 <body>
@@ -66,41 +73,32 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
   <div class="lesson"><b>Leçons</b><span>Contenus en cours de préparation</span></div>
   <div class="lesson"><b>Exercices et évaluations</b><span>Activités interactives à venir</span></div>
  </section>
+ <section class="panel arabic-wrap" id="arabicCourse">
+  <div class="arabic-head"><div><span class="pill">1AP · اللغة العربية</span><h2 style="margin:9px 0 4px">أتعلم القراءة</h2><p class="muted">Unité 1 — Je découvre les voyelles et je lis les premières syllabes.</p></div><button class="back" id="arabicBack">← Retour aux matières</button></div>
+  <div class="progress-track"><span id="arabicProgress"></span></div><p class="muted" id="arabicProgressText">0 leçon terminée sur 5</p>
+  <div class="lesson-nav" id="arabicNav"></div><div id="arabicLesson"></div>
+ </section>
  <p class="muted" style="text-align:center">TAMSIRT est une plateforme éducative indépendante. Les contenus seront développés progressivement et vérifiés par niveau.</p>
 </main>
 <footer>© TAMSIRT · Plateforme éducative indépendante</footer>
 <script>
-const primary=[
- ['📖','Langue arabe'],['ⵣ','Tamazight'],['🇫🇷','Langue française'],['➗','Mathématiques'],
- ['☪️','Éducation islamique'],['🔬','Éveil scientifique et technologique'],['🎨','Éducation artistique'],['⚽','Éducation physique et sportive']
-];
-const middle=[
- ['📖','Langue arabe'],['ⵣ','Tamazight'],['🇫🇷','Langue française'],['🇬🇧','Langue anglaise'],['➗','Mathématiques'],
- ['🧬','Sciences de la nature et de la vie'],['⚛️','Physique et technologie'],['🗺️','Histoire et géographie'],['☪️','Éducation islamique'],['🏛️','Éducation civique'],['🎨','Éducation artistique'],['⚽','Éducation physique et sportive']
-];
-const secondary=[
- ['📖','Langue arabe'],['ⵣ','Tamazight'],['🇫🇷','Langue française'],['🇬🇧','Langue anglaise'],['➗','Mathématiques'],
- ['🧬','Sciences de la nature et de la vie'],['⚛️','Physique'],['🗺️','Histoire et géographie'],['☪️','Éducation islamique'],['🏛️','Philosophie'],['💻','Informatique'],['📊','Matières de spécialité']
-];
+const primary=[['📖','Langue arabe'],['ⵣ','Tamazight'],['🇫🇷','Langue française'],['➗','Mathématiques'],['☪️','Éducation islamique'],['🔬','Éveil scientifique et technologique'],['🎨','Éducation artistique'],['⚽','Éducation physique et sportive']];
+const middle=[['📖','Langue arabe'],['ⵣ','Tamazight'],['🇫🇷','Langue française'],['🇬🇧','Langue anglaise'],['➗','Mathématiques'],['🧬','Sciences de la nature et de la vie'],['⚛️','Physique et technologie'],['🗺️','Histoire et géographie'],['☪️','Éducation islamique'],['🏛️','Éducation civique'],['🎨','Éducation artistique'],['⚽','Éducation physique et sportive']];
+const secondary=[['📖','Langue arabe'],['ⵣ','Tamazight'],['🇫🇷','Langue française'],['🇬🇧','Langue anglaise'],['➗','Mathématiques'],['🧬','Sciences de la nature et de la vie'],['⚛️','Physique'],['🗺️','Histoire et géographie'],['☪️','Éducation islamique'],['🏛️','Philosophie'],['💻','Informatique'],['📊','Matières de spécialité']];
 const grade=document.getElementById('grade'),list=document.getElementById('subjects'),home=document.getElementById('home'),detail=document.getElementById('detail');
-function render(){
- const g=grade.value,cycle=g.endsWith('AP')?'primaire':g.endsWith('AM')?'moyen':'secondaire';
- const data=cycle==='primaire'?primary:cycle==='moyen'?middle:secondary;
- document.getElementById('subjectsTitle').textContent='Matières — '+g;
- list.innerHTML='';
- data.forEach(([icon,name])=>{
-  const b=document.createElement('button');b.className='subject';b.innerHTML='<span class="emoji">'+icon+'</span><strong></strong><small>Ouvrir la matière →</small>';b.querySelector('strong').textContent=name;
-  b.addEventListener('click',()=>openSubject(g,name,cycle));list.appendChild(b);
- });
- localStorage.setItem('tamsirt-grade',g);
-}
-function openSubject(g,name,cycle){
- home.style.display='none';document.querySelectorAll('main > .panel').forEach(p=>{if(p!==detail)p.style.display='none'});
- detail.style.display='block';document.getElementById('detailTitle').textContent=g+' · '+name;
- document.getElementById('detailDesc').textContent='Espace pédagogique — '+(cycle==='primaire'?'Cycle primaire':cycle==='moyen'?'Cycle moyen':'Cycle secondaire');
- window.scrollTo({top:0,behavior:'smooth'});
-}
-document.getElementById('back').addEventListener('click',()=>{detail.style.display='none';home.style.display='block';document.querySelectorAll('main > .panel').forEach(p=>{if(p!==detail)p.style.display='block'});});
+function render(){const g=grade.value,cycle=g.endsWith('AP')?'primaire':g.endsWith('AM')?'moyen':'secondaire';const data=cycle==='primaire'?primary:cycle==='moyen'?middle:secondary;document.getElementById('subjectsTitle').textContent='Matières — '+g;list.innerHTML='';data.forEach(([icon,name])=>{const b=document.createElement('button');b.className='subject';b.innerHTML='<span class="emoji">'+icon+'</span><strong></strong><small>Ouvrir la matière →</small>';b.querySelector('strong').textContent=name;b.addEventListener('click',()=>openSubject(g,name,cycle));list.appendChild(b)});localStorage.setItem('tamsirt-grade',g)}
+function openSubject(g,name,cycle){if(g==='1AP'&&name==='Langue arabe'){document.querySelectorAll('main > .panel').forEach(p=>p.style.display='none');document.getElementById('arabicCourse').style.display='block';renderArabic();window.scrollTo({top:0,behavior:'smooth'});return}home.style.display='none';document.querySelectorAll('main > .panel').forEach(p=>{if(p!==detail)p.style.display='none'});detail.style.display='block';document.getElementById('detailTitle').textContent=g+' · '+name;document.getElementById('detailDesc').textContent='Espace pédagogique — '+(cycle==='primaire'?'Cycle primaire':cycle==='moyen'?'Cycle moyen':'Cycle secondaire');window.scrollTo({top:0,behavior:'smooth'})}
+document.getElementById('back').addEventListener('click',()=>{detail.style.display='none';home.style.display='block';document.querySelectorAll('main > .panel').forEach(p=>{if(p!==detail)p.style.display='block'})});
+document.getElementById('arabicBack').addEventListener('click',()=>{document.getElementById('arabicCourse').style.display='none';home.style.display='block';document.querySelectorAll('main > .panel').forEach(p=>{if(p!==detail)p.style.display='block'})});
+const arabicLessons=[
+{title:'الفتحة ( َ ) — La fatha',goal:'Lire les lettres portant la fatha : le son bref « a ».',sections:[['ألاحظ وأقرأ','La fatha se place au-dessus de la consonne.','بَ　مَ　تَ　رَ　دَ　لَ'],['أقرأ المقاطع','Je lis chaque syllabe en prononçant le son « a ».','بَ　مَ　تَ　رَ　دَ　لَ'],['أقرأ كلمات مشكولة','Je lis lentement les mots entièrement vocalisés.','دَرَسَ　رَسَمَ']],questions:[['Quel signe est la fatha ?',['َ','ِ','ُ'],0],['Quel groupe se lit « ba » ?',['بِ','بَ','بُ'],1],['Quelle lettre porte la fatha dans تَ ?',['تَ','تِ','تُ'],0]]},
+{title:'الكسرة ( ِ ) — La kasra',goal:'Reconnaître la kasra placée sous la lettre et lire le son bref « i ».',sections:[['ألاحظ وأقرأ','La kasra se place sous la consonne.','بِ　مِ　تِ　رِ　دِ　لِ'],['أقارن','Je distingue les trois sons sur la même lettre.','بَ　بِ　بُ'],['أقرأ المقاطع','Je lis les syllabes en faisant bien entendre « i ».','بِ　مِ　تِ　رِ　دِ　لِ']],questions:[['Quel signe est la kasra ?',['َ','ِ','ُ'],1],['Quel groupe se lit « mi » ?',['مَ','مُ','مِ'],2],['Où se place la kasra ?',['Au-dessus','Sous la lettre','Après le mot'],1]]},
+{title:'الضمة ( ُ ) — La damma',goal:'Reconnaître la damma et lire le son bref « ou ».',sections:[['ألاحظ وأقرأ','La damma se place au-dessus de la consonne.','بُ　مُ　تُ　رُ　دُ　لُ'],['أقارن','Je compare les sons produits par la même lettre.','بَ　بِ　بُ'],['أقرأ المقاطع','Je lis chaque syllabe avec le son bref « ou ».','بُ　مُ　تُ　رُ　دُ　لُ']],questions:[['Quel signe est la damma ?',['َ','ِ','ُ'],2],['Quel groupe se lit « tou » ?',['تَ','تِ','تُ'],2],['La damma se place…',['Au-dessus','Sous la lettre','Avant la lettre'],0]]},
+{title:'السكون ( ْ ) — Le soukoun',goal:'Comprendre qu’une consonne portant le soukoun se prononce sans voyelle propre.',sections:[['ألاحظ','Le soukoun est le petit cercle ْ placé au-dessus de la lettre.','بْ　مْ　تْ　رْ'],['أقرأ المقاطع','Je lis la première consonne vocalisée puis la consonne finale sans voyelle.','أَبْ　أَمْ　أَتْ　أَرْ'],['أركّب وأقرأ','Je fusionne les sons sans ajouter de voyelle après la consonne finale.','أَ + بْ = أَبْ']],questions:[['Quel signe est le soukoun ?',['َ','ْ','ُ'],1],['Quel groupe se termine par une consonne sans voyelle ?',['أَبْ','أَبَ','أَبِ'],0],['Avec le soukoun, la consonne…',['porte une fatha','porte une kasra','n’a pas de voyelle brève'],2]]},
+{title:'مراجعة — Révision',goal:'Distinguer fatha, kasra, damma et soukoun puis lire des syllabes.',sections:[['أراجع الحركات','Je relis les quatre signes et leur effet.','بَ　بِ　بُ　بْ'],['أقرأ وأقارن','Je lis chaque série sans confondre les signes.','مَ　مِ　مُ　مْ　تَ　تِ　تُ　تْ'],['أقرأ كلمات','Je relis les mots vocalisés étudiés.','دَرَسَ　رَسَمَ']],questions:[['Quel signe correspond au son « i » ?',['َ','ِ','ُ'],1],['Quel groupe porte une damma ?',['لَ','لِ','لُ'],2],['Quel groupe se termine par un soukoun ?',['أَمْ','أَمَ','أَمِ'],0]]}
+];
+let currentArabic=0;let completedArabic=JSON.parse(localStorage.getItem('tamsirt-arabic-done')||'[]');
+function renderArabic(){const nav=document.getElementById('arabicNav'),box=document.getElementById('arabicLesson'),lesson=arabicLessons[currentArabic];nav.innerHTML='';arabicLessons.forEach((l,i)=>{const b=document.createElement('button');b.textContent=(i+1)+'. '+['الفتحة','الكسرة','الضمة','السكون','مراجعة'][i];b.className=i===currentArabic?'active':'';b.onclick=()=>{currentArabic=i;renderArabic()};nav.appendChild(b)});document.getElementById('arabicProgress').style.width=(completedArabic.length/arabicLessons.length*100)+'%';document.getElementById('arabicProgressText').textContent=completedArabic.length+' leçon(s) terminée(s) sur 5';let html='<div class="arabic-card"><span class="pill">Leçon '+(currentArabic+1)+'/5</span><h2 style="margin:10px 0" dir="rtl">'+lesson.title+'</h2><p class="muted">'+lesson.goal+'</p></div>';lesson.sections.forEach(s=>{html+='<div class="arabic-card"><h3 dir="rtl">'+s[0]+'</h3><p class="muted">'+s[1]+'</p><div class="arabic-large">'+s[2]+'</div></div>'});html+='<div class="arabic-card"><h3>اختبر نفسي — Je m’entraîne</h3><form id="arabicQuiz">';lesson.questions.forEach((q,i)=>{html+='<div class="arabic-question"><strong>'+(i+1)+'. '+q[0]+'</strong><div>';q[1].forEach((o,j)=>{html+='<label><input type="radio" name="q'+i+'" value="'+j+'"> '+o+'</label>'});html+='</div><div class="arabic-feedback" id="feedback'+i+'"></div></div>'});html+='</form><button class="action primary" id="arabicCheck">تصحيح الإجابات — Corriger</button> <button class="action" id="arabicComplete">✓ Marquer la leçon comme terminée</button><p class="arabic-feedback" id="arabicResult" aria-live="polite"></p></div>';box.innerHTML=html;document.getElementById('arabicCheck').onclick=()=>{let score=0;lesson.questions.forEach((q,i)=>{const picked=document.querySelector('input[name="q'+i+'"]:checked');const ok=picked&&Number(picked.value)===q[2];if(ok)score++;document.getElementById('feedback'+i).textContent=ok?'✓ صحيح — Bonne réponse':'✗ Réponse à revoir';document.getElementById('feedback'+i).style.color=ok?'#087d68':'#b42318'});document.getElementById('arabicResult').textContent='Résultat : '+score+' / '+lesson.questions.length};document.getElementById('arabicComplete').onclick=()=>{if(!completedArabic.includes(currentArabic))completedArabic.push(currentArabic);localStorage.setItem('tamsirt-arabic-done',JSON.stringify(completedArabic));renderArabic();document.getElementById('arabicResult').textContent='Leçon enregistrée comme terminée sur cet appareil.'}}
 grade.value=localStorage.getItem('tamsirt-grade')||'1AP';grade.addEventListener('change',render);render();
 </script>
 </body>
