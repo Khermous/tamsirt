@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10243b">
+<title>TAMSIRT — Apprendre et réussir</title>
+<style>
+:root{--navy:#10243b;--teal:#19a88f;--ink:#18283d;--muted:#68788c;--bg:#f3f6fa;--card:#fff;--line:#e3eaf1}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:linear-gradient(135deg,#10243b,#174b61);color:#fff;padding:22px 18px 30px}
+.top{max-width:1050px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-weight:850;font-size:25px;letter-spacing:1.5px;color:#72ead2}.tag{font-size:11px;letter-spacing:1.5px;color:#c5d7e5}
+.hero{max-width:1050px;margin:28px auto 0;padding:0 2px}.hero h1{font-size:clamp(27px,5vw,42px);line-height:1.12;margin:0 0 10px}.hero p{color:#d4e2ed;line-height:1.55;margin:0;max-width:650px}
+main{max-width:1050px;margin:22px auto;padding:0 16px 40px}.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:18px;box-shadow:0 5px 18px #142b4508}
+h2{font-size:19px;margin:0 0 13px}.muted{color:var(--muted);font-size:13px;line-height:1.5}
+select{width:100%;padding:14px;border:1px solid #cbd7e3;border-radius:12px;background:white;color:var(--ink);font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.subject{background:#fff;border:1px solid var(--line);border-radius:15px;padding:16px;text-align:left;cursor:pointer;min-height:112px;color:var(--ink);transition:.15s}
+.subject:hover{border-color:var(--teal);transform:translateY(-1px)}.emoji{font-size:25px}.subject strong{display:block;margin:8px 0 4px}.subject small{color:var(--muted)}
+button{font:inherit}.pill{display:inline-block;background:#e5f8f3;color:#087d68;padding:5px 9px;border-radius:30px;font-size:11px;font-weight:700}
+.notice{border-left:4px solid var(--teal);padding:10px 13px;background:#effaf7;border-radius:8px;color:#315a57;font-size:13px;line-height:1.5}
+#detail{display:none}.back{border:0;background:#eaf1f6;color:var(--navy);border-radius:9px;padding:9px 12px;font-weight:700;cursor:pointer;margin-bottom:13px}
+.lesson{border:1px solid var(--line);border-radius:12px;padding:13px;margin-top:10px}.lesson b{display:block}.lesson span{font-size:12px;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(min-width:700px){.selector{display:grid;grid-template-columns:1fr 2fr;gap:18px;align-items:center}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><div class="brand">TAMSIRT</div><div class="tag">APPRENDRE · COMPRENDRE · RÉUSSIR</div></div>
+ <div class="hero"><h1>Toute l’école dans une seule application.</h1><p>Des ressources scolaires organisées par niveau et par matière, du primaire au secondaire, selon le programme algérien.</p></div>
+</header>
+<main>
+ <section class="panel" id="home">
+  <div class="selector">
+   <div><h2>Choisis ton niveau</h2><p class="muted">Sélectionne ta classe pour afficher les matières de ton cycle.</p></div>
+   <div><select id="grade" aria-label="Choisir le niveau">
+    <optgroup label="Cycle primaire">
+     <option value="1AP">1AP — Première année primaire</option><option value="2AP">2AP — Deuxième année primaire</option><option value="3AP">3AP — Troisième année primaire</option><option value="4AP">4AP — Quatrième année primaire</option><option value="5AP">5AP — Cinquième année primaire</option>
+    </optgroup><optgroup label="Cycle moyen">
+     <option value="1AM">1AM — Première année moyenne</option><option value="2AM">2AM — Deuxième année moyenne</option><option value="3AM">3AM — Troisième année moyenne</option><option value="4AM">4AM — Quatrième année moyenne</option>
+    </optgroup><optgroup label="Cycle secondaire">
+     <option value="1AS">1AS — Première année secondaire</option><option value="2AS">2AS — Deuxième année secondaire</option><option value="3AS">3AS — Troisième année secondaire</option>
+    </optgroup>
+   </select></div>
+  </div>
+ </section>
+ <section class="panel">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 id="subjectsTitle">Matières — 1AP</h2><span class="pill">Programme algérien</span></div>
+  <div class="grid" id="subjects"></div>
+ </section>
+ <section class="panel">
+  <h2>Un apprentissage organisé</h2>
+  <div class="grid">
+   <div><strong>📘 Cours</strong><p class="muted">Leçons structurées et progressives.</p></div>
+   <div><strong>✍️ Exercices</strong><p class="muted">Activités avec corrections expliquées.</p></div>
+   <div><strong>🧠 Évaluations</strong><p class="muted">Quiz, devoirs et examens blancs.</p></div>
+   <div><strong>📈 Progression</strong><p class="muted">Suivi des activités réalisées sur l’appareil.</p></div>
+  </div>
+ </section>
+ <section class="panel" id="detail">
+  <button class="back" id="back">← Retour aux matières</button>
+  <h2 id="detailTitle"></h2><p class="muted" id="detailDesc"></p>
+  <div class="notice">Les cours de cette matière seront ajoutés et vérifiés à partir des programmes et documents scolaires officiels. Aucun contenu de programme n’est présenté comme validé tant qu’il n’a pas été contrôlé.</div>
+  <div class="lesson"><b>Leçons</b><span>Contenus en cours de préparation</span></div>
+  <div class="lesson"><b>Exercices et évaluations</b><span>Activités interactives à venir</span></div>
+ </section>
+ <p class="muted" style="text-align:center">TAMSIRT est une plateforme éducative indépendante. Les contenus seront développés progressivement et vérifiés par niveau.</p>
+</main>
+<footer>© TAMSIRT · Plateforme éducative indépendante</footer>
+<script>
+const primary=[
+ ['📖','Langue arabe'],['ⵣ','Tamazight'],['🇫🇷','Langue française'],['➗','Mathématiques'],
+ ['☪️','Éducation islamique'],['🔬','Éveil scientifique et technologique'],['🎨','Éducation artistique'],['⚽','Éducation physique et sportive']
+];
+const middle=[
+ ['📖','Langue arabe'],['ⵣ','Tamazight'],['🇫🇷','Langue française'],['🇬🇧','Langue anglaise'],['➗','Mathématiques'],
+ ['🧬','Sciences de la nature et de la vie'],['⚛️','Physique et technologie'],['🗺️','Histoire et géographie'],['☪️','Éducation islamique'],['🏛️','Éducation civique'],['🎨','Éducation artistique'],['⚽','Éducation physique et sportive']
+];
+const secondary=[
+ ['📖','Langue arabe'],['ⵣ','Tamazight'],['🇫🇷','Langue française'],['🇬🇧','Langue anglaise'],['➗','Mathématiques'],
+ ['🧬','Sciences de la nature et de la vie'],['⚛️','Physique'],['🗺️','Histoire et géographie'],['☪️','Éducation islamique'],['🏛️','Philosophie'],['💻','Informatique'],['📊','Matières de spécialité']
+];
+const grade=document.getElementById('grade'),list=document.getElementById('subjects'),home=document.getElementById('home'),detail=document.getElementById('detail');
+function render(){
+ const g=grade.value,cycle=g.endsWith('AP')?'primaire':g.endsWith('AM')?'moyen':'secondaire';
+ const data=cycle==='primaire'?primary:cycle==='moyen'?middle:secondary;
+ document.getElementById('subjectsTitle').textContent='Matières — '+g;
+ list.innerHTML='';
+ data.forEach(([icon,name])=>{
+  const b=document.createElement('button');b.className='subject';b.innerHTML='<span class="emoji">'+icon+'</span><strong></strong><small>Ouvrir la matière →</small>';b.querySelector('strong').textContent=name;
+  b.addEventListener('click',()=>openSubject(g,name,cycle));list.appendChild(b);
+ });
+ localStorage.setItem('tamsirt-grade',g);
+}
+function openSubject(g,name,cycle){
+ home.style.display='none';document.querySelectorAll('main > .panel').forEach(p=>{if(p!==detail)p.style.display='none'});
+ detail.style.display='block';document.getElementById('detailTitle').textContent=g+' · '+name;
+ document.getElementById('detailDesc').textContent='Espace pédagogique — '+(cycle==='primaire'?'Cycle primaire':cycle==='moyen'?'Cycle moyen':'Cycle secondaire');
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+document.getElementById('back').addEventListener('click',()=>{detail.style.display='none';home.style.display='block';document.querySelectorAll('main > .panel').forEach(p=>{if(p!==detail)p.style.display='block'});});
+grade.value=localStorage.getItem('tamsirt-grade')||'1AP';grade.addEventListener('change',render);render();
+</script>
+</body>
+</html>
